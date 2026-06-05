@@ -1,9 +1,34 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 
 app = FastAPI(title="CRUD FastAPI Project")
 
 
+class ItemCreate(BaseModel):
+    name: str
+    description: str | None = None
+    price: float
+
+
+class Item(ItemCreate):
+    id: int
+
+
+items: dict[int, Item] = {}
+next_item_id = 1
+
+
 @app.get("/")
 def root():
     return {"message": "FastAPI CRUD project"}
+
+
+@app.post("/items/", response_model=Item, status_code=201)
+def create_item(item: ItemCreate):
+    global next_item_id
+
+    new_item = Item(id=next_item_id, **item.model_dump())
+    items[next_item_id] = new_item
+    next_item_id += 1
+    return new_item
