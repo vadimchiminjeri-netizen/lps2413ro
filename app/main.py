@@ -55,3 +55,12 @@ def update_item(item_id: int, item: ItemCreate):
     updated_item = Item(id=item_id, **item.model_dump())
     items[item_id] = updated_item
     return updated_item
+
+
+@app.delete("/items/{item_id}")
+def delete_item(item_id: int):
+    if item_id not in items:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    deleted_item = items.pop(item_id)
+    return {"message": "Item deleted", "item": deleted_item}
