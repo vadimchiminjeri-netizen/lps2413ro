@@ -45,3 +45,13 @@ def get_item(item_id: int):
         raise HTTPException(status_code=404, detail="Item not found")
 
     return items[item_id]
+
+
+@app.put("/items/{item_id}", response_model=Item)
+def update_item(item_id: int, item: ItemCreate):
+    if item_id not in items:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    updated_item = Item(id=item_id, **item.model_dump())
+    items[item_id] = updated_item
+    return updated_item
